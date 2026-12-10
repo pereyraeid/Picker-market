@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Picker Express - PedidosYa Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:ital,wght@0,800;1,800;1,900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --py-pink: #fa0050;
+      --py-pink-dark: #e00047;
+      --py-shadow: #ad0037;
+      --py-market-text: #d90045;
+      --bg-pink: #ffe3ec;
+      --bg-pink-light: #fff0f6;
+      --green: #06d6a0;
+      --green-dark: #049a73;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 30%, var(--bg-pink-light) 0%, var(--bg-pink) 100%);
+      overflow: hidden;
+      position: relative;
+      padding: 10px 14px 12px;
+      color: #4a1525;
+    }
+
+    /* Ondas decorativas */
+    .bg-wave-top {
+      position: fixed;
+      top: -45px;
+      right: -45px;
+      width: 220px;
+      height: 220px;
+      background: var(--py-pink);
+      border-radius: 55% 45% 60% 40% / 50% 60% 40% 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-wave-bottom {
+      position: fixed;
+      bottom: -70px;
+      left: -50px;
+      width: 300px;
+      height: 200px;
+      background: var(--py-pink);
+      border-radius: 65% 35% 50% 50% / 60% 55% 45% 40%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Botones superiores */
+    .top-btn {
+      position: fixed;
+      top: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #ffd1df;
+      box-shadow: 0 4px 10px rgba(173, 0, 55, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      color: var(--py-pink);
+      transition: transform 0.12s ease;
+    }
+
+    .top-btn:active { transform: scale(0.9); }
+    .btn-sound { left: 12px; }
+    .btn-restart { right: 12px; }
+
+    /* Contenedor principal */
+    .game-wrapper {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 440px;
+      height: calc(100dvh - 22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Encabezado */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(180deg, var(--py-pink) 0%, var(--py-pink-dark) 100%);
+      padding: 4px 12px 5px;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 var(--py-shadow), 0 5px 12px rgba(250, 0, 80, 0.25);
+    }
+
+    .brand-badge svg {
+      width: 104px;
+      height: auto;
+      display: block;
+    }
+
+    .stats-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #ffd1df;
+      box-shadow: 0 4px 10px rgba(173, 0, 55, 0.1);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #6d1d36;
+    }
+
+    .level-tag {
+      background: var(--py-pink);
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+
+    /* Notificación Pedido App PedidosYa Market */
+    .app-order-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 9px 12px;
+      border: 3px solid #ffd1df;
+      box-shadow: 0 6px 18px rgba(173, 0, 55, 0.14);
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .app-order-card.ready-window {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(6, 214, 160, 0.26), 0 6px 18px rgba(6, 214, 160, 0.22);
+    }
+
+    .app-order-card.error-shake {
+      animation: shakeAnim 0.32s ease;
+      border-color: #ff1e42;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .app-order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #8c2645;
+      margin-bottom: 5px;
+    }
+
+    .app-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--py-pink-dark);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      background: #ffe0ea;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--green) 0%, #38ef7d 100%);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .timer-fill.warning { background: linear-gradient(90deg, #ff9f1c 0%, #ffbf69 100%); }
+    .timer-fill.danger  { background: linear-gradient(90deg, #fa0050 0%, #ff4d6d 100%); }
+
+    .order-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .order-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff5f8;
+      border: 2px solid #ffc2d4;
+      border-radius: 12px;
+      padding: 3px 9px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #4a1525;
+      transition: all 0.15s ease;
+    }
+
+    .order-chip.done {
+      background: #e6fcf5;
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .order-chip svg {
+      width: 18px;
+      height: 22px;
+      display: block;
+    }
+
+    /* Zona interactiva de la Tienda (Canvas) */
+    .store-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 260px;
+      background: #fff8fa;
+      border-radius: 24px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 26px rgba(173, 0, 55, 0.16);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    canvas#storeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Barra inferior de estado / acción rápida */
+    .action-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-pill-btn {
+      width: 100%;
+      background: #ffffff;
+      color: var(--py-pink-dark);
+      border: 2px solid #ffd1df;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 5px 14px rgba(173, 0, 55, 0.14);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .status-pill-btn.deliver-ready {
+      background: linear-gradient(180deg, #06d6a0 0%, #04a77d 100%);
+      color: #ffffff;
+      border-color: #06d6a0;
+      box-shadow: 0 5px 0 #037557, 0 8px 18px rgba(6, 214, 160, 0.35);
+      animation: pulseDeliver 0.7s infinite alternate;
+    }
+
+    @keyframes pulseDeliver {
+      from { transform: scale(1); }
+      to { transform: scale(1.025); }
+    }
+
+    /* Modales */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 21, 37, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      border: 3px solid #ffd1df;
+      box-shadow: 0 18px 40px rgba(173, 0, 55, 0.28);
+    }
+
+    .modal-emoji { font-size: 2.9rem; margin-bottom: 6px; }
+    .modal-title { font-size: 1.5rem; font-weight: 700; color: var(--py-pink); margin-bottom: 8px; }
+    .modal-stats { font-size: 0.94rem; color: #6d1d36; margin-bottom: 18px; line-height: 1.55; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--py-pink) 0%, var(--py-pink-dark) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--py-shadow);
+      width: 100%;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--py-shadow);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-wave-top"></div>
+  <div class="bg-wave-bottom"></div>
+
+  <!-- Botón de Audio -->
+  <button class="top-btn btn-sound" id="soundBtn" aria-label="Alternar sonido">
+    <svg id="soundIconOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg id="soundIconOff" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <!-- Botón de Reinicio -->
+  <button class="top-btn btn-restart" id="restartBtn" aria-label="Reiniciar juego">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+      <path d="M3 3v5h5"></path>
+    </svg>
+  </button>
+
+  <main class="game-wrapper">
+    <header class="header">
+      <div class="brand-badge" id="headerBrandLogo"></div>
+      <div class="stats-pill">
+        <span class="level-tag" id="levelDisplay">NIVEL 1</span>
+        <span>⭐ <strong id="scoreDisplay">0</strong></span>
+        <span>🏆 <strong id="bestDisplay">0</strong></span>
+        <span id="livesDisplay">❤️❤️❤️</span>
+      </div>
+    </header>
+
+    <!-- Notificación del Pedido en la App -->
+    <section class="app-order-card" id="appOrderCard" aria-label="Pedido desde app PedidosYa Market">
+      <div class="app-order-header">
+        <span class="app-tag" id="customerOrderLabel">📱 App · Pedido #1 (Camila)</span>
+        <span id="streakLabel">🔥 x1</span>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+      <div class="order-chips" id="orderChips"></div>
+    </section>
+
+    <!-- Tienda Dark Store con Picker, Góndolas y Ventanilla Rider -->
+    <section class="store-stage" id="storeStage">
+      <canvas id="storeCanvas"></canvas>
+    </section>
+
+    <!-- Barra de Acción -->
+    <div class="action-bar">
+      <button class="status-pill-btn" id="actionPillBtn" type="button">
+        🛒 TOCA LAS GÓNDOLAS PARA ARMAR EL PEDIDO
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal de Inicio -->
+  <div class="modal-overlay active" id="startModal">
+    <div class="modal-card">
+      <div class="modal-emoji">🧑‍💼🛍️🛵</div>
+      <h2 class="modal-title">PICKER PEDIDOSYA MARKET</h2>
+      <p class="modal-stats">
+        1. Mira arriba qué pidió el cliente en su app.<br>
+        2. Toca las <strong>góndolas</strong> para que el Picker busque los productos y los guarde en la bolsa.<br>
+        3. Cuando esté listo, toca la <strong>Ventanilla</strong> para entregárselo al <strong>Rider</strong>.
+      </p>
+      <button class="btn-primary" id="startGameBtn">¡EMPEZAR TURNO!</button>
+    </div>
+  </div>
+
+  <!-- Modal Fin de Juego -->
+  <div class="modal-overlay" id="gameOverModal">
+    <div class="modal-card">
+      <div class="modal-emoji">🏁🛵</div>
+      <h2 class="modal-title">¡TURNO FINALIZADO!</h2>
+      <p class="modal-stats" id="finalStatsText"></p>
+      <button class="btn-primary" id="playAgainBtn">VOLVER A JUGAR</button>
+    </div>
+  </div>
+
+  <script>
+    const PEDIDOSYA_MARKET_LOGO = `
+      <svg viewBox="0 0 240 112" xmlns="http://www.w3.org/2000/svg" aria-label="PedidosYa Market">
+        <text x="120" y="50" text-anchor="middle" fill="#ffffff"
+              font-family="'Montserrat', sans-serif" font-weight="900" font-style="italic"
+              font-size="40" letter-spacing="-1.2">PedidosYa</text>
+        <polygon points="78,61 215,61 207,101 70,101" fill="#ffffff"/>
+        <text x="142.5" y="90" text-anchor="middle" fill="#d90045"
+              font-family="'Montserrat', sans-serif" font-weight="800" font-style="italic"
+              font-size="29" letter-spacing="-0.6">Market</text>
+      </svg>
+    `;
+
+    const COCACOLA_SVG = `
+      <svg viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="6" width="36" height="6" rx="3" fill="#d9d9d9"/>
+        <rect x="12" y="10" width="40" height="60" rx="8" fill="#e61923" stroke="#ffffff" stroke-width="2"/>
+        <path d="M12 36 Q32 26 52 36 L52 44 Q32 34 12 44 Z" fill="#ffffff"/>
+        <text x="32" y="57" text-anchor="middle" fill="#ffffff"
+              font-family="'Montserrat', sans-serif" font-weight="900" font-style="italic"
+              font-size="10">COLA</text>
+        <rect x="15" y="70" width="34" height="5" rx="2.5" fill="#b3b3b3"/>
+      </svg>
+    `;
+
+    document.getElementById('headerBrandLogo').innerHTML = PEDIDOSYA_MARKET_LOGO;
+
+    const CUSTOMER_NAMES = [
+      'Camila', 'Mateo', 'Sofía', 'Lucas', 'Valentina',
+      'Diego', 'Martina', 'Joaquín', 'Lucía', 'Nicolás'
+    ];
+
+    // 8 Góndolas en la tienda (4 izquierda, 4 derecha)
+    const SHELVES = [
+      { id: 'manzana', label: 'Manzana',   emoji: '🍎', isCola: false, side: 'left',  row: 0 },
+      { id: 'banana',  label: 'Banana',    emoji: '🍌', isCola: false, side: 'left',  row: 1 },
+      { id: 'fresa',   label: 'Fresa',     emoji: '🍓', isCola: false, side: 'left',  row: 2 },
+      { id: 'leche',   label: 'Leche',     emoji: '🥛', isCola: false, side: 'left',  row: 3 },
+      { id: 'cola',    label: 'Coca-Cola', emoji: '🥤', isCola: true,  side: 'right', row: 0 },
+      { id: 'queso',   label: 'Queso',     emoji: '🧀', isCola: false, side: 'right', row: 1 },
+      { id: 'pan',     label: 'Pan',       emoji: '🥖', isCola: false, side: 'right', row: 2 },
+      { id: 'sandia',  label: 'Sandía',    emoji: '🍉', isCola: false, side: 'right', row: 3 }
+    ];
+
+    const canvas = document.getElementById('storeCanvas');
+    const ctx = canvas.getContext('2d');
+    const storeStage = document.getElementById('storeStage');
+
+    const appOrderCard = document.getElementById('appOrderCard');
+    const customerOrderLabel = document.getElementById('customerOrderLabel');
+    const streakLabel = document.getElementById('streakLabel');
+    const timerFill = document.getElementById('timerFill');
+    const orderChips = document.getElementById('orderChips');
+    const actionPillBtn = document.getElementById('actionPillBtn');
+
+    const levelEl = document.getElementById('levelDisplay');
+    const scoreEl = document.getElementById('scoreDisplay');
+    const bestEl = document.getElementById('bestDisplay');
+    const livesEl = document.getElementById('livesDisplay');
+
+    const startModal = document.getElementById('startModal');
+    const gameOverModal = document.getElementById('gameOverModal');
+    const finalStatsEl = document.getElementById('finalStatsText');
+
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIconOn = document.getElementById('soundIconOn');
+    const soundIconOff = document.getElementById('soundIconOff');
+
+    // Coordenadas lógicas del mapa (400 x 420)
+    const WORLD_W = 400;
+    const WORLD_H = 420;
+
+    // Ventanilla de entrega arriba al centro
+    const WINDOW_ZONE = { x: 118, y: 10, w: 164, h: 78, standX: 200, standY: 114 };
+
+    function getShelfRect(shelf) {
+      const w = 98;
+      const h = 64;
+      const x = shelf.side === 'left' ? 12 : WORLD_W - 12 - w;
+      const y = 108 + shelf.row * 74;
+      const standX = shelf.side === 'left' ? x + w + 24 : x - 24;
+      const standY = y + h / 2;
+      return { x, y, w, h, standX, standY };
+    }
+
+    // Estado del juego
+    let score = 0;
+    let bestScore = Number(localStorage.getItem('py_market_picker_best') || 0);
+    let lives = 3;
+    let level = 1;
+    let completedOrders = 0;
+    let streak = 1;
+    let isPlaying = false;
+    let soundEnabled = true;
+
+    let currentOrder = {};   // { manzana: 2, cola: 1 }
+    let collectedOrder = {}; // { manzana: 1, cola: 0 }
+    let bagCount = 0;
+    let ticketMaxTime = 20;
+    let ticketTimeLeft = 20;
+
+    // Estado del Picker
+    const picker = {
+      x: 200,
+      y: 240,
+      targetX: 200,
+      targetY: 240,
+      speed: 330,
+      walkPhase: 0,
+      facing: 1,
+      pendingAction: null // { type: 'shelf', shelfId } | { type: 'deliver' }
+    };
+
+    // Estado del Rider en la ventanilla
+    const rider = {
+      x: 200,
+      y: 44,
+      state: 'waiting', // 'arriving' | 'waiting' | 'leaving'
+      bubble: '⏳ Esperando pedido...'
+    };
+
+    let floatingTexts = [];
+    let lastTime = 0;
+
+    bestEl.textContent = bestScore;
+
+    // Audio Web API
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.1, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.13, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playPickSound() { playTone(580, 'sine', 0.08); }
+    function playErrorSound() {
+      playTone(195, 'sawtooth', 0.15, 0);
+      playTone(145, 'sawtooth', 0.18, 0.08);
+    }
+    function playDeliverSound() {
+      playTone(523.25, 'triangle', 0.11, 0);
+      playTone(659.25, 'triangle', 0.11, 0.07);
+      playTone(783.99, 'triangle', 0.16, 0.14);
+      // Sonido suave de moto arrancando
+      playTone(140, 'sawtooth', 0.16, 0.22);
+      playTone(185, 'sawtooth', 0.2, 0.34);
+    }
+
+    function addFloatingText(text, x, y, color = '#fa0050') {
+      floatingTexts.push({ text, x, y, color, life: 1.0 });
+    }
+
+    function isOrderComplete() {
+      const keys = Object.keys(currentOrder);
+      return keys.length > 0 && keys.every(id => (collectedOrder[id] || 0) >= currentOrder[id]);
+    }
+
+    function renderOrderUI() {
+      orderChips.innerHTML = '';
+      Object.entries(currentOrder).forEach(([id, reqQty]) => {
+        const shelf = SHELVES.find(s => s.id === id);
+        const curQty = collectedOrder[id] || 0;
+        const done = curQty >= reqQty;
+
+        const chip = document.createElement('div');
+        chip.className = 'order-chip' + (done ? ' done' : '');
+        const iconHtml = shelf.isCola ? COCACOLA_SVG : `<span>${shelf.emoji}</span>`;
+        chip.innerHTML = `${iconHtml} <span>${curQty}/${reqQty} ${done ? '✓' : ''}</span>`;
+        orderChips.appendChild(chip);
+      });
+
+      const complete = isOrderComplete();
+      appOrderCard.classList.toggle('ready-window', complete);
+      actionPillBtn.classList.toggle('deliver-ready', complete);
+
+      if (complete) {
+        actionPillBtn.textContent = '🪟 ¡IR A LA VENTANILLA Y ENTREGAR AL RIDER! 🛵';
+        rider.bubble = '🛵 ¡Listo! Tráelo aquí';
+      } else {
+        actionPillBtn.textContent = '🛒 TOCA LAS GÓNDOLAS PARA BUSCAR EL PEDIDO';
+        if (rider.state === 'waiting') {
+          rider.bubble = '⏳ Esperando pedido...';
+        }
+      }
+    }
+
+    function generateOrder() {
+      currentOrder = {};
+      collectedOrder = {};
+      bagCount = 0;
+
+      const distinctCount = Math.min(4, 2 + Math.floor((level - 1) / 2));
+      const pickedShelves = [...SHELVES].sort(() => Math.random() - 0.5).slice(0, distinctCount);
+
+      let totalUnits = 0;
+      pickedShelves.forEach(s => {
+        const qty = level >= 2 && Math.random() < 0.45 ? 2 : 1;
+        currentOrder[s.id] = qty;
+        collectedOrder[s.id] = 0;
+        totalUnits += qty;
+      });
+
+      ticketMaxTime = Math.max(11, 16 + totalUnits * 2.1 - (level - 1) * 0.9);
+      ticketTimeLeft = ticketMaxTime;
+
+      const customerName = CUSTOMER_NAMES[completedOrders % CUSTOMER_NAMES.length];
+      customerOrderLabel.textContent = `📱 App · Pedido #${completedOrders + 1} (${customerName})`;
+      streakLabel.textContent = `🔥 x${streak}`;
+
+      rider.x = 70;
+      rider.state = 'arriving';
+      rider.bubble = '🛵 Llegando...';
+
+      renderOrderUI();
+    }
+
+    function handleShelfArrival(shelfId) {
+      const needed = currentOrder[shelfId] || 0;
+      const current = collectedOrder[shelfId] || 0;
+      const shelf = SHELVES.find(s => s.id === shelfId);
+      const rect = getShelfRect(shelf);
+
+      if (current < needed) {
+        collectedOrder[shelfId] = current + 1;
+        bagCount++;
+        playPickSound();
+        addFloatingText(`+1 ${shelf.emoji}`, rect.standX, rect.standY - 22, '#049a73');
+        renderOrderUI();
+
+        // Si ya completó todo, avisar visualmente
+        if (isOrderComplete()) {
+          addFloatingText('¡Bolsa lista! Ve al Rider 🪟', 200, 165, '#049a73');
+        }
+      } else {
+        // Producto equivocado o ya completo
+        playErrorSound();
+        ticketTimeLeft = Math.max(0.5, ticketTimeLeft - 2);
+        appOrderCard.classList.remove('error-shake');
+        void appOrderCard.offsetWidth;
+        appOrderCard.classList.add('error-shake');
+        addFloatingText('❌ ¡No pidió eso! -2s', rect.standX, rect.standY - 22, '#d90045');
+      }
+    }
+
+    function handleWindowArrival() {
+      if (!isOrderComplete()) {
+        playErrorSound();
+        addFloatingText('⚠️ ¡Faltan productos!', 200, 125, '#d90045');
+        return;
+      }
+
+      // Entregar pedido al Rider
+      playDeliverSound();
+      completedOrders++;
+
+      const timeBonus = Math.round((ticketTimeLeft / ticketMaxTime) * 60);
+      const pointsEarned = (120 + timeBonus) * streak;
+      score += pointsEarned;
+      streak = Math.min(5, streak + 1);
+
+      if (completedOrders % 3 === 0) {
+        level++;
+        levelEl.textContent = `NIVEL ${level}`;
+        addFloatingText(`🚀 ¡NIVEL ${level}! +${pointsEarned}`, 200, 150, '#fa0050');
+      } else {
+        addFloatingText(`✅ ¡ENTREGADO! +${pointsEarned}`, 200, 150, '#049a73');
+      }
+
+      scoreEl.textContent = score;
+      if (score > bestScore) {
+        bestScore = score;
+        localStorage.setItem('py_market_picker_best', bestScore);
+        bestEl.textContent = bestScore;
+      }
+
+      rider.state = 'leaving';
+      rider.bubble = '¡Gracias! 💨';
+      bagCount = 0;
+
+      // Generar siguiente pedido tras breve salida del Rider
+      setTimeout(() => {
+        if (isPlaying) generateOrder();
+      }, 480);
+    }
+
+    function sendPickerToShelf(shelf) {
+      const rect = getShelfRect(shelf);
+      picker.targetX = rect.standX;
+      picker.targetY = rect.standY;
+      picker.pendingAction = { type: 'shelf', shelfId: shelf.id };
+    }
+
+    function sendPickerToWindow() {
+      picker.targetX = WINDOW_ZONE.standX;
+      picker.targetY = WINDOW_ZONE.standY;
+      picker.pendingAction = { type: 'deliver' };
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      if (!isPlaying) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = WORLD_W / rect.width;
+      const scaleY = WORLD_H / rect.height;
+      const x = (clientX - rect.left) * scaleX;
+      const y = (clientY - rect.top) * scaleY;
+
+      // 1. Verificar si tocó la ventanilla del Rider
+      if (y <= 125 && x >= 95 && x <= 305) {
+        sendPickerToWindow();
+        return;
+      }
+
+      // 2. Verificar si tocó alguna góndola
+      for (const shelf of SHELVES) {
+        const sRect = getShelfRect(shelf);
+        if (
+          x >= sRect.x - 8 &&
+          x <= sRect.x + sRect.w + 8 &&
+          y >= sRect.y - 6 &&
+          y <= sRect.y + sRect.h + 6
+        ) {
+          sendPickerToShelf(shelf);
+          return;
+        }
+      }
+
+      // 3. Si tocó el pasillo, caminar hacia ese punto
+      picker.targetX = Math.max(132, Math.min(268, x));
+      picker.targetY = Math.max(114, Math.min(390, y));
+      picker.pendingAction = null;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleCanvasTap(e.clientX, e.clientY);
+    });
+
+    actionPillBtn.addEventListener('click', () => {
+      if (!isPlaying) return;
+      if (isOrderComplete()) {
+        sendPickerToWindow();
+      }
+    });
+
+    function updateLivesUI() {
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+    }
+
+    function startGame() {
+      score = 0;
+      lives = 3;
+      level = 1;
+      completedOrders = 0;
+      streak = 1;
+      isPlaying = true;
+      floatingTexts = [];
+
+      picker.x = 200;
+      picker.y = 240;
+      picker.targetX = 200;
+      picker.targetY = 240;
+      picker.pendingAction = null;
+
+      scoreEl.textContent = '0';
+      levelEl.textContent = 'NIVEL 1';
+      updateLivesUI();
+
+      startModal.classList.remove('active');
+      gameOverModal.classList.remove('active');
+      generateOrder();
+    }
+
+    function endGame() {
+      isPlaying = false;
+      finalStatsEl.innerHTML = `
+        Entregaste <strong>${completedOrders} pedidos</strong> a Riders (Nivel ${level})<br>
+        Puntaje final: <strong>${score} pts</strong><br>
+        Tu récord: <strong>${bestScore} pts</strong>
+      `;
+      setTimeout(() => gameOverModal.classList.add('active'), 300);
+    }
+
+    // Dibujo de lata de Coca-Cola en Canvas
+    function drawCocaColaCan(x, y, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#e61923';
+      ctx.beginPath();
+      ctx.roundRect(-10, -14, 20, 28, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9, -3, 18, 4);
+      ctx.fillStyle = '#d9d9d9';
+      ctx.fillRect(-8, -16, 16, 3);
+      ctx.restore();
+    }
+
+    // Dibujo del Rider afuera de la ventanilla
+    function drawRider() {
+      ctx.save();
+      ctx.translate(rider.x, rider.y);
+
+      // Caja térmica trasera PedidosYa
+      ctx.fillStyle = '#fa0050';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-28, -12, 22, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cuerpo del Rider
+      ctx.fillStyle = '#2b2d42';
+      ctx.beginPath();
+      ctx.arc(4, 4, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Casco fucsia PedidosYa
+      ctx.fillStyle = '#fa0050';
+      ctx.beginPath();
+      ctx.arc(5, -4, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Visera del casco
+      ctx.fillStyle = '#caf0f8';
+      ctx.beginPath();
+      ctx.roundRect(7, -8, 9, 7, 3);
+      ctx.fill();
+
+      // Globo de texto del Rider
+      if (rider.bubble) {
+        ctx.font = '700 11px Fredoka, sans-serif';
+        const textW = ctx.measureText(rider.bubble).width + 16;
+        const bx = -textW / 2;
+        const by = -38;
+        ctx.fillStyle = isOrderComplete() ? '#06d6a0' : '#ffffff';
+        ctx.strokeStyle = isOrderComplete() ? '#049a73' : '#ffd1df';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, textW, 20, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isOrderComplete() ? '#ffffff' : '#6d1d36';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(rider.bubble, 0, by + 10);
+      }
+
+      ctx.restore();
+    }
+
+    // Dibujo de la Ventanilla de Despacho
+    function drawDispatchWindow() {
+      const complete = isOrderComplete();
+
+      // Pared superior de la tienda
+      ctx.fillStyle = '#ffd6e3';
+      ctx.fillRect(0, 0, WORLD_W, 84);
+
+      // Marco de la ventanilla abierta
+      ctx.fillStyle = '#fff0f6';
+      ctx.beginPath();
+      ctx.roundRect(WINDOW_ZONE.x, 8, WINDOW_ZONE.w, 66, 12);
+      ctx.fill();
+      ctx.strokeStyle = complete ? '#06d6a0' : '#fa0050';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Rider detrás del mostrador
+      drawRider();
+
+      // Mostrador de entrega
+      ctx.fillStyle = complete ? '#06d6a0' : '#fa0050';
+      ctx.beginPath();
+      ctx.roundRect(WINDOW_ZONE.x - 8, 66, WINDOW_ZONE.w + 16, 20, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 11px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(complete ? '⬇️ ENTREGA AQUÍ AL RIDER ⬇️' : '🪟 VENTANILLA RIDERS', 200, 76);
+
+      // Tapete frente a la ventanilla
+      ctx.fillStyle = complete ? 'rgba(6, 214, 160, 0.22)' : 'rgba(250, 0, 80, 0.08)';
+      ctx.strokeStyle = complete ? '#06d6a0' : '#ffb3c8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(148, 94, 104, 34, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Dibujo de las Góndolas
+    function drawShelves() {
+      SHELVES.forEach(shelf => {
+        const r = getShelfRect(shelf);
+        const needed = currentOrder[shelf.id] || 0;
+        const current = collectedOrder[shelf.id] || 0;
+        const isTarget = current < needed;
+
+        // Sombra 3D de góndola
+        ctx.fillStyle = isTarget ? '#049a73' : '#f0b6c8';
+        ctx.beginPath();
+        ctx.roundRect(r.x, r.y + 4, r.w, r.h, 14);
+        ctx.fill();
+
+        // Cuerpo de góndola
+        ctx.fillStyle = isTarget ? '#e6fcf5' : '#ffffff';
+        ctx.strokeStyle = isTarget ? '#06d6a0' : '#ffd1df';
+        ctx.lineWidth = isTarget ? 3 : 2;
+        ctx.beginPath();
+        ctx.roundRect(r.x, r.y, r.w, r.h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Icono del producto
+        if (shelf.isCola) {
+          drawCocaColaCan(r.x + r.w / 2, r.y + 24, 0.92);
+        } else {
+          ctx.font = '26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(shelf.emoji, r.x + r.w / 2, r.y + 25);
+        }
+
+        // Nombre del producto
+        ctx.fillStyle = isTarget ? '#03664c' : '#6d1d36';
+        ctx.font = '700 11px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(shelf.label, r.x + r.w / 2, r.y + 50);
+
+        // Indicador si este producto está en el pedido actual
+        if (isTarget) {
+          const badgeX = shelf.side === 'left' ? r.x + r.w - 6 : r.x + 6;
+          ctx.fillStyle = '#fa0050';
+          ctx.beginPath();
+          ctx.arc(badgeX, r.y + 8, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 11px Fredoka, sans-serif';
+          ctx.fillText(`${needed - current}`, badgeX, r.y + 8.5);
+        }
+      });
+    }
+
+    // Dibujo del Picker (Jugador)
+    function drawPicker() {
+      ctx.save();
+      ctx.translate(picker.x, picker.y);
+
+      const bob = Math.sin(picker.walkPhase) * 2.5;
+
+      // Sombra en el suelo
+      ctx.fillStyle = 'rgba(173, 0, 55, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(0, 18, 16, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pies animados
+      const footOffset = Math.sin(picker.walkPhase) * 4;
+      ctx.fillStyle = '#3d1522';
+      ctx.beginPath();
+      ctx.arc(-6, 14 + footOffset, 4.5, 0, Math.PI * 2);
+      ctx.arc(6, 14 - footOffset, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Torso uniforme fucsia PedidosYa Market
+      ctx.fillStyle = '#fa0050';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-14, -4 + bob, 28, 20, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cabeza y gorra fucsia
+      ctx.fillStyle = '#ffd6ba';
+      ctx.beginPath();
+      ctx.arc(0, -11 + bob, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e00047';
+      ctx.beginPath();
+      ctx.arc(0, -13 + bob, 11.5, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-12, -14 + bob, 24, 3);
+
+      // Bolsa PedidosYa Market en mano si lleva productos
+      if (bagCount > 0) {
+        ctx.fillStyle = isOrderComplete() ? '#06d6a0' : '#d49a6a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(11, -2 + bob, 18, 20, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 10px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isOrderComplete() ? '✓' : bagCount, 20, 8 + bob);
+      }
+
+      ctx.restore();
+    }
+
+    function updateAndDraw(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+
+      // Actualizar temporizador del pedido
+      if (isPlaying && rider.state !== 'leaving') {
+        ticketTimeLeft -= dt;
+        const pct = Math.max(0, (ticketTimeLeft / ticketMaxTime) * 100);
+        timerFill.style.width = `${pct}%`;
+        timerFill.classList.remove('warning', 'danger');
+        if (pct < 28) timerFill.classList.add('danger');
+        else if (pct < 55) timerFill.classList.add('warning');
+
+        if (ticketTimeLeft <= 0) {
+          playErrorSound();
+          lives--;
+          streak = 1;
+          updateLivesUI();
+          addFloatingText('⏰ ¡Pedido vencido! -1 vida', 200, 200, '#d90045');
+          if (lives <= 0) {
+            endGame();
+          } else {
+            generateOrder();
+          }
+        }
+      }
+
+      // Animación del Rider llegando o saliendo
+      if (rider.state === 'arriving') {
+        rider.x += (200 - rider.x) * Math.min(1, dt * 8);
+        if (Math.abs(rider.x - 200) < 2) {
+          rider.x = 200;
+          rider.state = 'waiting';
+          rider.bubble = isOrderComplete() ? '🛵 ¡Listo! Tráelo aquí' : '⏳ Esperando pedido...';
+        }
+      } else if (rider.state === 'leaving') {
+        rider.x += 340 * dt;
+      }
+
+      // Movimiento del Picker hacia su destino
+      const dx = picker.targetX - picker.x;
+      const dy = picker.targetY - picker.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 3) {
+        const step = Math.min(dist, picker.speed * dt);
+        picker.x += (dx / dist) * step;
+        picker.y += (dy / dist) * step;
+        picker.walkPhase += dt * 16;
+      } else {
+        picker.x = picker.targetX;
+        picker.y = picker.targetY;
+        picker.walkPhase = 0;
+
+        if (picker.pendingAction) {
+          const act = picker.pendingAction;
+          picker.pendingAction = null;
+          if (act.type === 'shelf') {
+            handleShelfArrival(act.shelfId);
+          } else if (act.type === 'deliver') {
+            handleWindowArrival();
+          }
+        }
+      }
+
+      // Renderizado en Canvas (adaptado a Retina DPI)
+      const dpr = window.devicePixelRatio || 1;
+      const rect = storeStage.getBoundingClientRect();
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(canvas.width / WORLD_W, canvas.height / WORLD_H);
+
+      // Piso de baldosas suaves de PedidosYa Market
+      ctx.fillStyle = '#fff7fa';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      ctx.strokeStyle = 'rgba(250, 0, 80, 0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= WORLD_W; gx += 40) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 84);
+        ctx.lineTo(gx, WORLD_H);
+        ctx.stroke();
+      }
+      for (let gy = 84; gy <= WORLD_H; gy += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(WORLD_W, gy);
+        ctx.stroke();
+      }
+
+      drawDispatchWindow();
+      drawShelves();
+      drawPicker();
+
+      // Textos flotantes
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= 1.15 * dt;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '700 13px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(updateAndDraw);
+    }
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIconOn.style.display = soundEnabled ? 'block' : 'none';
+      soundIconOff.style.display = soundEnabled ? 'none' : 'block';
+    });
+
+    document.getElementById('startGameBtn').addEventListener('click', startGame);
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startGame);
+
+    requestAnimationFrame(updateAndDraw);
+  </script>
+</body>
+</html>
